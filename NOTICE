@@ -1,7 +1,32 @@
 Klipper Filament Dryer
+Copyright (C) 2026 kostake2011
 
-Основано на iDryer Unit, Copyright 2024-2026 Ruslan Pavluchenko
+This project is based on iDryer Unit
+Copyright 2024-2026 Ruslan Pavluchenko
 https://github.com/pavluchenkor/iDryer-Unit
-Изменено 2026-12-28.
+
+Significant portions of the hardware configuration, pin mapping ideas,
+and overall control approach were adapted from iDryer Unit.
+The web dashboard, macros, state machine, fault logic, and self-adjusting
+heater offset were written for this single-chamber Klipper setup.
+
+Modified: 2026-12-28
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 SPDX-License-Identifier: GPL-3.0-or-later
+
+"iDryer" is a trademark of Ruslan Pavluchenko. This project does not
+use the trademark and is not affiliated with or endorsed by the
+iDryer project.
