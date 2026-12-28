@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dryer Control</title>
+<style>
+:root{--bg:#0b111c;--bar:#0d1422;--card:#131c2e;--card2:#1a2438;--line:#22304a;--tx:#eef3fb;--mu:#8b9ab3;--bl:#2a6bff;--or:#ff9f1c;--gr:#22c55e;--rd:#ff6b3d;--cy:#2aa1ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:18px;padding:0 20px;height:64px;background:var(--bar);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:600;margin-right:20px}
+nav{display:flex;height:100%}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mu);font:inherit;padding:0 22px;cursor:pointer}
+nav button.on{color:var(--cy);border-color:var(--bl);background:#14213a}
+.sp{flex:1}
+.st{display:flex;align-items:center;gap:8px}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--rd)}.dot.ok{background:var(--gr);box-shadow:0 0 8px var(--gr)}
+#pw{background:none;border:0;color:var(--mu);font-size:26px;cursor:pointer}
+main{padding:16px;display:grid;grid-template-columns:repeat(12,1fr);gap:14px;max-width:1500px;margin:auto}
+.c{background:var(--card);border-radius:16px;padding:18px 20px;min-width:0}
+.c h2{margin:0 0 12px;font-size:18px;font-weight:600}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s7{grid-column:span 7}.s12{grid-column:span 12}
+.row{display:flex;align-items:center;gap:16px}
+.big{font-size:56px;font-weight:600;line-height:1}.big small{font-size:28px;color:var(--mu);font-weight:500}
+.mu{color:var(--mu)}
+.ic{font-size:44px}
+.bar{height:14px;border-radius:7px;background:var(--card2);overflow:hidden;flex:1}
+.bar i{display:block;height:100%;width:0;background:var(--bl);border-radius:7px;transition:width .6s}
+canvas{width:100%;height:130px;display:block;margin-top:10px}
+select{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:13px;font:inherit}
+.row:has(.stp){flex-wrap:wrap}
+.stp{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;flex:1;justify-content:space-between}
+.stp button{width:34px;height:34px;border-radius:50%;border:0;background:none;color:var(--tx);font-size:24px;cursor:pointer}
+.stp b{font-weight:500;white-space:nowrap}
+.btns{display:flex;gap:10px}
+.btns button{flex:1;border:0;border-radius:12px;padding:16px 8px;font:inherit;font-weight:600;color:var(--tx);background:var(--card2);cursor:pointer}
+.btns .go{background:var(--bl)}.btns button:disabled,.stp button:disabled,select:disabled{opacity:.4;cursor:default}
+#damp.lock{cursor:default;opacity:.7}
+#msg{margin-top:12px;color:var(--or);min-height:1.35em}
+.eq{display:flex}.eq>div{flex:1;text-align:center;padding:4px 8px;border-left:1px solid var(--line)}.eq>div:first-child{border:0}
+.eq .ic{font-size:36px}.eq .v{font-size:26px;font-weight:600;margin-top:6px}
+.tag{display:inline-block;margin-top:8px;padding:5px 16px;border-radius:14px;font-size:15px;font-weight:600;background:#1d3d8f}
+.tag.g{background:#15803d}
+#damp{cursor:pointer}
+.info{display:flex;justify-content:space-between;margin-top:22px;color:var(--mu);gap:10px;flex-wrap:wrap}
+#sys{display:none}
+#err{display:none;margin:12px 16px 0;padding:14px 18px;border-radius:12px;background:#3a1620;border:1px solid #7a2b3c;white-space:pre-wrap;max-width:1468px}@media(min-width:1500px){#err{margin:12px auto 0}}
+#alarm{display:none;grid-column:1/-1;padding:14px 18px;border-radius:12px;background:#3a1620;border:1px solid #7a2b3c}
+#log{background:#080d16;border-radius:10px;padding:10px;height:260px;overflow:auto;font:13px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:10px 0}
+#sys input{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:12px;font:inherit}
+.btns.sm button{padding:12px}
+.s6{grid-column:span 6}
+.fr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 6px;border-top:1px solid var(--line);cursor:pointer}.fr:hover{background:var(--card2)}
+.up{background:var(--bl);color:var(--tx);border:0;border-radius:8px;padding:6px 12px;cursor:pointer}
+.lk{flex:1;text-align:center;background:var(--card2);border-radius:12px;padding:12px;color:var(--tx);text-decoration:none;font-weight:600}
+#md{display:none;position:fixed;inset:0;background:#000a;z-index:9;padding:16px}#md.on{display:flex}
+.mb{background:var(--card);border-radius:16px;padding:16px;margin:auto;width:min(1000px,100%);height:100%;max-height:92vh;display:flex;flex-direction:column;gap:10px}
+#mta{flex:1;background:#080d16;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.45 ui-monospace,Consolas,monospace;tab-size:4;resize:none;white-space:pre;overflow:auto}
+#mx{background:none;border:0;color:var(--mu);font-size:22px;cursor:pointer}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:10px}.s4,.s5,.s6,.s7,.s12{grid-column:auto}header{gap:8px;padding:0 10px}.logo span{display:none}.logo{margin:0}nav button{padding:0 12px}#clk{display:none}.big{font-size:46px}}
+.ed{flex:1;display:flex;min-height:0;background:#080d16;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#ln,#hl,#mta{margin:0;padding:12px;font:13px/20px ui-monospace,Consolas,monospace;tab-size:4;white-space:pre;letter-spacing:0}
+#ln{overflow:hidden;text-align:right;color:#4d5d7a;border-right:1px solid var(--line);min-width:52px;user-select:none}
+.code{flex:1;position:relative;min-width:0}
+#hl,#mta{position:absolute;inset:0;width:100%;height:100%}
+#hl{overflow:hidden;pointer-events:none;color:var(--tx)}
+#mta{background:none;color:transparent;caret-color:var(--tx);border:0;border-radius:0;outline:0}
+#mta::selection{background:#2a6bff66}
+.hs{color:#ffb545;font-weight:700}.hc{color:#6b7c99}.hk{color:#5cc8ff}.hj{color:#c792ea}
+.tb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tb button,.mini{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:14px}
+.fa{display:flex;align-items:center;gap:8px}.mini{padding:3px 8px}
+.rng{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+.rng button{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
+.rng button.on{background:var(--bl)}
+#log div{display:flex;gap:10px}#log i{color:#4d5d7a;font-style:normal;flex:none}#log span{min-width:0;overflow-wrap:anywhere}
+#log .cm{color:#5cc8ff}#log .er{color:#ff6b7a}
+.info{margin-top:12px;flex-wrap:wrap;gap:6px}
+#eh{white-space:pre;min-height:2.8em}
+@media(max-width:900px){.eq{flex-wrap:wrap;row-gap:16px}.eq>div{flex:1 0 33%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg width="34" height="40" viewBox="0 0 34 40"><path d="M17 3C17 3 4 18 4 26a13 13 0 0 0 26 0C30 18 17 3 17 3z" fill="none" stroke="#2a6bff" stroke-width="4"/></svg><span>Dryer Control</span></div>
+  <nav><button class="on" data-t="home">Главная</button><button data-t="sys">⚙ Система</button></nav>
+  <div class="sp"></div>
+  <div class="st"><span class="dot" id="dot"></span><span id="onl">Нет связи</span></div>
+  <span class="mu" id="clk"></span>
+  <button id="pw" title="Выключить сушилку">⏻</button>
+</header>
+<div id="err"></div>
+
+<main id="home">
+  <div id="alarm" role="alert"></div>
+  <div class="c s4"><h2>Текущий статус</h2>
+    <div class="row" style="margin:18px 0"><span class="ic" id="sic">⏸</span><span style="font-size:28px;font-weight:600" id="stx">—</span></div>
+    <div class="mu">Оставшееся время</div>
+    <div style="font-size:30px;font-weight:600;margin:4px 0 8px" id="rem">—</div>
+    <div class="row"><div class="bar"><i id="pb1"></i></div><b id="pp1">0%</b></div>
+    <div class="info"><span>⏱ Прошло: <span id="el">—</span></span><span>📅 Завершение: <span id="fin">—</span></span></div>
+  </div>
+  <div class="c s4"><h2>Температура</h2>
+    <div class="row"><span class="ic">🌡</span><div><div class="big"><span id="tv">--</span><small> °C</small></div><div class="mu" style="margin-top:8px">Задано: <span id="tt">--</span> °C</div></div></div>
+    <canvas id="ct"></canvas><div class="rng"></div>
+  </div>
+  <div class="c s4"><h2>Влажность</h2>
+    <div class="row"><span class="ic">💧</span><div><div class="big"><span id="hv">--</span><small> %</small></div><div class="mu" style="margin-top:8px">&nbsp;</div></div></div>
+    <canvas id="ch"></canvas>
+  </div>
+
+  <div class="c s4"><h2>Выбор программы</h2>
+    <select id="pr"></select>
+    <div class="mu" style="margin-top:12px" id="pd"></div>
+  </div>
+  <div class="c s4"><h2>Настройка параметров</h2>
+    <div class="row">
+      <div class="stp"><span>🌡</span><button data-k="t" data-d="-5">−</button><b id="pt"></b><button data-k="t" data-d="5">+</button></div>
+      <div class="stp"><span>⏱</span><button data-k="m" data-d="-15">−</button><b id="pm"></b><button data-k="m" data-d="15">+</button></div>
+    </div>
+  </div>
+  <div class="c s4"><h2>Управление</h2>
+    <div class="btns"><button class="go" id="go">▶ Старт</button><button id="stop">■ Стоп</button></div>
+    <div id="msg" role="status"></div>
+  </div>
+
+  <div class="c s12"><h2>Оборудование</h2>
+    <div class="eq">
+      <div><div class="ic">🔥</div><div class="mu">Нагреватель</div><div class="v" id="ev">--</div><div class="mu" id="eh"></div></div>
+      <div><div class="ic">🌀</div><div class="mu">Вентилятор</div><span class="tag" id="ef">—</span></div>
+      <div id="damp" title="Нажмите, чтобы открыть или закрыть"><div class="ic">☰</div><div class="mu">Заслонка</div><span class="tag" id="ed">—</span></div>
+      <div><div class="ic">🖥</div><div class="mu">Хост</div><div class="v" id="th">--</div></div>
+      <div><div class="ic">📟</div><div class="mu">MCU</div><div class="v" id="tm">--</div></div>
+    </div>
+  </div>
+</main>
+
+<main id="sys">
+  <div class="c s6"><h2>Klipper и платы</h2>
+    <div class="mu">Состояние: <b id="kst" style="color:var(--tx)">—</b></div>
+    <div id="mcus" style="margin:12px 0"></div>
+    <div class="btns sm"><button id="rk">Перезапуск Klipper</button><button id="rf">Перезапуск прошивки</button></div>
+    <div class="btns sm" style="margin-top:8px"><button id="rm">Перезапуск Moonraker</button><button id="rb">Перезагрузка хоста</button></div>
+  </div>
+  <div class="c s6"><h2>Хост</h2><div id="host" class="mu" style="line-height:1.7">—</div></div>
+  <div class="c s7"><h2>Файлы конфигурации</h2><div class="mu" id="cpath" style="margin-bottom:6px"></div><div class="tb"><button id="fnew">Новый файл</button><button id="fdir">Новая папка</button><button id="fupb">Загрузить</button><input type="file" id="fup" multiple hidden></div><div id="files"></div></div>
+  <div class="c s5"><h2>Обновления</h2><div id="upd" class="mu">…</div>
+    <h2 style="margin-top:20px">Логи</h2>
+    <div class="btns"><a class="lk" href="/server/files/logs/klippy.log" download>klippy.log</a><a class="lk" href="/server/files/logs/moonraker.log" download>moonraker.log</a></div>
+  </div>
+  <div class="c s12"><h2>Консоль</h2><div class="tb"><button id="lc">Очистить</button></div><div id="log"></div><input id="gc" placeholder="G-code, например DRY_STOP" autocomplete="off"></div>
+</main>
+<div id="md"><div class="mb">
+  <div class="row"><b id="mt" style="flex:1;overflow-wrap:anywhere"></b><a class="mini" id="mdl" style="text-decoration:none" download>Скачать</a><button id="mx">✕</button></div>
+  <div class="ed"><pre id="ln" aria-hidden="true"></pre><div class="code"><pre id="hl" aria-hidden="true"></pre><textarea id="mta" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off"></textarea></div></div>
+  <div id="mst" class="mu" style="min-height:1.3em"></div>
+  <div class="btns sm"><button class="go" id="ms">Сохранить</button><button id="msr">Сохранить и перезапустить Klipper</button></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s), N='U1';
+const OBJ={h:'heater_generic Dryer_Heater',a:'temperature_sensor Dryer_Air',s:'sht3x Dryer_Air',f:'fan_generic Fan_'+N,d:'gcode_macro _DRY_STATE',c:'gcode_macro _DRY_CFG'};
+const ERR={air_overheat:'Перегрев камеры',warmup_timeout:'Камера не прогрелась за отведённое время',no_air_rise:'Воздух в камере не греется',air_drop:'Температура камеры упала'};
+let ws,id=0,pend={},S={},presets=[],P={t:50,m:240},sel=0,last='';
+const AK='temperature_sensor Dryer_Air';
+let th=[],hh=[],win=20,saved=0;
+try{const h=JSON.parse(localStorage.idh2||'{}');th=h.t||[];hh=h.h||[];win=h.w||20}catch(e){}
+const save=()=>{try{localStorage.idh2=JSON.stringify({t:th,h:hh,w:win})}catch(e){}};
+function add(a,t,v){if(v==null)return;if(!a.length||t-a[a.length-1][0]>=5)a.push([t,v]);while(a.length&&a[0][0]<t-12*3600)a.shift()}
+const fix=v=>v==null?v:v+((S[OBJ.c]||{}).air_offset||0);
+let mcuT;
+const deg=v=>v!=null?v.toFixed(1)+' °C':'--';
+async function hostTemp(){
+  try{$('#th').textContent=deg((await rpc('machine.proc_stats')).cpu_temp)}catch(e){$('#th').textContent='--'}
+}
+setInterval(hostTemp,5000);
+function sample(){
+  if(!ws||ws.readyState!=1)return;
+  const now=Date.now()/1000,A=S[OBJ.a]||{},SH=S[OBJ.s]||{};
+  add(th,now,fix(A.temperature));add(hh,now,SH.humidity??A.humidity);
+  if(now-saved>30){saved=now;save()}
+  draw();
+}
+setInterval(sample,5000);
+async function loadStore(){
+  try{
+    const a=((await rpc('server.temperature_store'))[AK]||{}).temperatures||[],now=Date.now()/1000;
+    if(!a.length)return;
+    const t0=now-a.length+1,pts=[];
+    a.forEach((v,i)=>{if(v>0&&(i%5==0||i==a.length-1))pts.push([t0+i,fix(v)])});
+    th=th.filter(p=>p[0]<t0).concat(pts);draw();
+  }catch(e){}
+}
+
+const rpc=(m,p)=>new Promise((ok,no)=>{if(!ws||ws.readyState!=1)return no({message:'нет связи'});const i=++id;pend[i]=[ok,no];ws.send(JSON.stringify({jsonrpc:'2.0',method:m,params:p,id:i}))});
+const errText=e=>{const t=String(e.message||e),m=t.match(/CommandError: ([^\n\\'"}]+)/)||t.match(/'message': ['"]([^'"]+)/);return (m?m[1]:t).trim()};
+const gcode=s=>{$('#msg').textContent='';return rpc('printer.gcode.script',{script:s}).catch(e=>{const t=errText(e);$('#msg').textContent=t;log('Ошибка: '+t)})};
+
+function connect(){
+  ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/websocket');
+  ws.onopen=init;
+  ws.onclose=()=>{online(false);setTimeout(connect,2000)};
+  ws.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.id&&pend[m.id]){m.error?pend[m.id][1](m.error):pend[m.id][0](m.result);delete pend[m.id]}
+    else if(m.method=='notify_status_update'){merge(m.params[0]);render()}
+    else if(m.method=='notify_gcode_response')log(m.params[0]);
+    else if(m.method=='notify_update_response')log((m.params[0]||{}).message||'');
+    else if(m.method=='notify_klippy_ready'||m.method=='notify_klippy_disconnected'||m.method=='notify_klippy_shutdown')init();};
+}
+function merge(o){for(const k in o)S[k]=Object.assign(S[k]||{},o[k])}
+let retry;
+function showErr(t){const e=$('#err');e.style.display=t?'block':'none';e.textContent=t?'⚠ Klipper не готов\n'+t+'\n\nПосле исправления нажмите «Перезапуск прошивки» на вкладке «Система» (страница обновится сама).':'';
+  if(t){$('#sic').textContent='⚠';$('#stx').textContent='Ошибка Klipper';$('#go').disabled=true;$('#kst').textContent=t}}
+async function init(){
+  clearTimeout(retry);
+  try{
+    const si=await rpc('server.info');online(true);
+    if(si.klippy_state!='ready'){
+      let m=si.klippy_connected?'':'Moonraker не подключён к Klipper (сервис klipper остановлен или падает).';
+      if(si.klippy_connected){try{m=(await rpc('printer.info')).state_message}catch(e){}}
+      showErr(m||('Состояние: '+si.klippy_state));retry=setTimeout(init,5000);return}
+    showErr('');
+    const l=(await rpc('printer.objects.list')).objects;
+    const want={webhooks:null};
+    mcuT=l.find(o=>/^temperature_sensor .*mcu/i.test(o));
+    [...Object.values(OBJ),mcuT,...l.filter(o=>/^mcu( |$)/.test(o))].forEach(o=>{if(l.includes(o))want[o]=null});
+    S={};merge((await rpc('printer.objects.subscribe',{objects:want})).status);
+    presets=Object.entries((S[OBJ.c]||{}).presets||{}).map(([n,v])=>({n,t:v[0],m:v[1]}));
+    $('#pr').innerHTML=presets.map((p,i)=>`<option value="${i}">${esc(p.n)}</option>`).join('');
+    $('#msg').textContent=S[OBJ.d]?'':'Не найден _DRY_STATE: проверьте, что подключён dryer.cfg';
+    last='';pick(presets[sel]?sel:0);
+    await loadStore();sample();loadLog();hostTemp();
+    online(true);render();
+  }catch(e){online(false)}
+}
+function online(v){$('#dot').className='dot'+(v?' ok':'');$('#onl').textContent=v?'Онлайн':'Нет связи'}
+const state=()=>(S[OBJ.d]||{}).state;
+const isRun=()=>state()=='drying';
+const hm=m=>{m=Math.max(0,Math.round(m));return (m>=60?Math.floor(m/60)+' ч ':'')+(m%60)+' мин'};
+function pick(i){
+  sel=i;const p=presets[i];if(p)P={t:p.t,m:p.m};
+  $('#pr').value=i;describe();draw();
+}
+function describe(){
+  const p=presets[sel];
+  $('#pd').textContent=!p?'Свои температура и время':(p.t==P.t&&p.m==P.m)?`${p.t} °C · ${hm(p.m)}`:'Изменено на один запуск';
+}
+
+function render(){
+  const D=S[OBJ.d]||{},H=S[OBJ.h]||{},A=S[OBJ.a]||{},SH=S[OBJ.s]||{},F=S[OBJ.f]||{};
+  const st=D.state,run=st=='drying',now=Date.now()/1000;
+  const air=fix(A.temperature),hum=SH.humidity??A.humidity;
+  if(run){
+    const i=presets.findIndex(p=>p.n==D.preset);
+    if(last!='drying')$('#msg').textContent='';
+    sel=i;P={t:D.set_temp,m:D.duration};$('#pr').value=i;describe();
+  }else if(last=='drying')pick(presets[sel]?sel:0);
+  last=st;
+  const total=(D.duration||0)*60,rem=run?D.remaining:0,el=run?Math.max(0,total-rem):0,pct=run&&total?Math.min(100,el/total*100):0;
+  $('#tv').textContent=air!=null?air.toFixed(1):'--';
+  $('#tt').textContent=run?D.set_temp:'--';
+  $('#hv').textContent=hum!=null?Math.round(hum):'--';
+  const view={drying:D.reached?['✅','Сушка']:['🔥','Нагрев'],cooling:['❄','Остывание'],error:['⚠','Авария'],idle:['⏸','Остановлена']}[st]||['⏸','—'];
+  $('#sic').textContent=view[0];$('#stx').textContent=view[1];
+  $('#rem').textContent=run?hm(rem/60):'—';
+  $('#pb1').style.width=pct+'%';$('#pp1').textContent=Math.round(pct)+'%';
+  $('#el').textContent=run?hm(el/60):'—';
+  $('#fin').textContent=run?'~ '+new Date((now+rem)*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—';
+  $('#ev').textContent=H.temperature!=null?H.temperature.toFixed(1)+' °C':'--';
+  $('#tm').textContent=deg((S[mcuT]||{}).temperature);
+  $('#eh').textContent=H.target!=null?`Цель: ${H.target?Math.round(H.target)+' °C':'выкл'}\nШИМ: ${Math.round((H.power||0)*100)} %`:'';
+  const fon=(F.speed||0)>0;$('#ef').textContent=fon?'Вкл':'Выкл';$('#ef').className='tag'+(fon?' g':'');
+  const op=!!D.damper_open;
+  $('#ed').textContent=op?'Открыта':'Закрыта';$('#ed').className='tag'+(op?' g':'');
+  $('#damp').classList.toggle('lock',run);
+  $('#damp').title=run?'Во время сушки управляется автоматически':'Нажмите, чтобы открыть или закрыть';
+  $('#go').disabled=!st||run;$('#pr').disabled=run;
+  document.querySelectorAll('.stp button').forEach(b=>b.disabled=run);
+  const al=$('#alarm');al.style.display=st=='error'?'block':'none';
+  al.textContent=st=='error'?'⚠ '+(ERR[D.error]||D.error)+'. Нагрев выключен. Проверьте сушилку и нажмите «Стоп», чтобы сбросить аварию.':'';
+  $('#kst').textContent=(S.webhooks||{}).state_message||(S.webhooks||{}).state||'—';
+  if($('#sys').offsetParent)renderMcu();
+  draw();
+}
+function line(cv,a,col,lo,hi){
+  const r=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*r;cv.height=h*r;
+  const x=cv.getContext('2d');x.scale(r,r);const L=34,B=h-20,R=w-2;
+  x.font='12px system-ui';x.fillStyle='#8b9ab3';x.strokeStyle='#22304a';x.textAlign='right';
+  for(let k=0;k<=2;k++){const y=B-(B-8)*k/2;x.fillText(Math.round(lo+(hi-lo)*k/2),L-6,y+4);x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke()}
+  const now=Date.now()/1000,t0=now-win*60,X=t=>L+(R-L)*(t-t0)/(now-t0),Y=v=>B-(B-8)*Math.min(1,Math.max(0,(v-lo)/(hi-lo)));
+  for(let k=0;k<=2;k++){const t=t0+(now-t0)*k/2;x.textAlign=['left','center','right'][k];x.fillText(new Date(t*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),X(t),h-4)}
+  x.strokeStyle=col;x.lineWidth=2;x.beginPath();let prev=0;
+  for(const [t,v] of a){if(t<t0)continue;t-prev>30?x.moveTo(X(t),Y(v)):x.lineTo(X(t),Y(v));prev=t}
+  x.stroke();
+}
+function draw(){
+  $('#pt').textContent=P.t+' °C';$('#pm').textContent=hm(P.m);
+  if($('#home').offsetParent){line($('#ct'),th,'#ff9f1c',0,100);line($('#ch'),hh,'#2aa1ff',0,100)}
+}
+
+$('#pr').onchange=e=>{$('#msg').textContent='';pick(+e.target.value)};
+document.querySelectorAll('.stp button').forEach(b=>b.onclick=()=>{
+  if(isRun())return;
+  const k=b.dataset.k,c=S[OBJ.c]||{};
+  const lo=k=='t'?c.min_temp||30:15,hi=k=='t'?c.max_temp||85:c.max_time||1440;
+  P[k]=Math.min(hi,Math.max(lo,P[k]+ +b.dataset.d));$('#msg').textContent='';describe();draw();
+});
+$('#go').onclick=()=>{
+  const p=presets[sel];let c='DRY_START';
+  if(p){c+=' PRESET='+p.n;if(P.t!=p.t)c+=' TEMP='+P.t;if(P.m!=p.m)c+=' TIME='+P.m}
+  else c+=` TEMP=${P.t} TIME=${P.m}`;
+  gcode(c);
+};
+const stop=()=>{if(!isRun()||confirm('Остановить сушку?'))gcode('DRY_STOP')};
+$('#stop').onclick=stop;$('#pw').onclick=stop;
+$('#damp').onclick=()=>{const D=S[OBJ.d];if(!D||isRun())return;gcode('DRY_DAMPER OPEN='+(D.damper_open?0:1))};
+
+function ranges(){
+  document.querySelectorAll('.rng').forEach(d=>{
+    d.innerHTML=[[20,'20 мин'],[60,'1 ч'],[180,'3 ч'],[720,'12 ч']].map(([m,n])=>`<button data-w="${m}"${m==win?' class="on"':''}>${n}</button>`).join('');
+    d.onclick=e=>{if(e.target.dataset.w){win=+e.target.dataset.w;save();ranges();draw()}};
+  });
+}
+ranges();
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));$('#home').style.display=b.dataset.t=='home'?'':'none';$('#sys').style.display=b.dataset.t=='sys'?'grid':'none';if(b.dataset.t=='sys')sysLoad();draw()});
+const TEMP=/^(ok\s+)?(B|C|T\d*):\s*-?\d/;
+function log(t,type,time){
+  t=String(t);if(!t||TEMP.test(t))return;
+  const l=$('#log'),end=l.scrollHeight-l.scrollTop-l.clientHeight<30;
+  const d=document.createElement('div'),i=document.createElement('i'),sp=document.createElement('span');
+  i.textContent=new Date(time?time*1000:Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  sp.textContent=t.replace(/^(\/\/|!!) ?/gm,'');
+  sp.className=type=='command'?'cm':/^!!|^Ошибка/.test(t)?'er':'';
+  d.append(i,sp);l.append(d);
+  while(l.children.length>500)l.firstChild.remove();
+  if(end||type=='command')l.scrollTop=l.scrollHeight;
+}
+let cmds=[],ci=0,help=[];
+async function loadLog(){
+  try{
+    const g=(await rpc('server.gcode_store',{count:500})).gcode_store||[];
+    $('#log').textContent='';
+    g.forEach(m=>log(m.message,m.type,m.time));
+    cmds=g.filter(m=>m.type=='command').map(m=>m.message);ci=cmds.length;
+    $('#log').scrollTop=$('#log').scrollHeight;
+  }catch(e){}
+  try{help=Object.keys(await rpc('printer.gcode.help'))}catch(e){}
+}
+$('#gc').onkeydown=e=>{
+  const g=e.target;
+  if(e.key=='Enter'&&g.value){log(g.value,'command');cmds.push(g.value);ci=cmds.length;gcode(g.value);g.value=''}
+  else if(e.key=='ArrowUp'||e.key=='ArrowDown'){e.preventDefault();ci=Math.min(cmds.length,Math.max(0,ci+(e.key=='ArrowUp'?-1:1)));g.value=cmds[ci]||''}
+  else if(e.key=='Tab'&&g.value){e.preventDefault();const m=help.filter(c=>c.startsWith(g.value.toUpperCase())).sort();if(m.length==1)g.value=m[0]+' ';else if(m.length)log(m.join('  '))}
+};
+$('#lc').onclick=()=>$('#log').textContent='';
+$('#rk').onclick=()=>rpc('printer.restart');$('#rf').onclick=()=>rpc('printer.firmware_restart');
+setInterval(()=>$('#clk').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),1000);
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let files=[],dir='',cur=null,sysinfo=null,sysT=null;
+function sysLoad(){loadFiles();loadHost();loadUpd();renderMcu();clearInterval(sysT);sysT=setInterval(()=>{if($('#sys').offsetParent){loadHost();renderMcu()}},5000)}
+function renderMcu(){
+  const ks=Object.keys(S).filter(k=>/^mcu( |$)/.test(k));
+  $('#mcus').innerHTML=ks.length?ks.map(k=>{const m=S[k],c=m.mcu_constants||{},l=m.last_stats||{};
+    return `<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(k)}</b> <span class="mu">(${esc((c.MCU||'?'))})</span><div class="mu">Версия: ${esc(m.mcu_version||'—')}<br>Частота: ${c.CLOCK_FREQ?Math.round(c.CLOCK_FREQ/1e6):'—'} МГц · Загрузка: ${l.mcu_awake!=null?(l.mcu_awake*100).toFixed(1):'—'} %</div></div>`}).join(''):'<div class="mu">Нет данных о платах: Klipper не готов.</div>';
+}
+async function loadHost(){
+  try{
+    const p=await rpc('machine.proc_stats');if(!sysinfo)sysinfo=(await rpc('machine.system_info')).system_info||{};
+    const m=p.system_memory||{},c=p.system_cpu_usage||{},d=sysinfo.distribution||{},ci=sysinfo.cpu_info||{};
+    const ips=Object.entries(sysinfo.network||{}).map(([n,v])=>n+': '+((v.ip_addresses||[]).find(a=>!a.is_link_local&&a.family=='ipv4')||{}).address).filter(x=>!x.endsWith('undefined')).join(', ');
+    $('#host').innerHTML=`ОС: ${esc(d.name||'—')}<br>Процессор: ${esc(ci.model||ci.cpu_desc||'—')}<br>Загрузка CPU: ${c.cpu!=null?c.cpu.toFixed(0):'—'} % · Температура: ${p.cpu_temp!=null?p.cpu_temp.toFixed(0):'—'} °C<br>Память: ${Math.round((m.used||0)/1024)} / ${Math.round((m.total||0)/1024)} МБ<br>Аптайм: ${hm((p.system_uptime||0)/60)}<br>${esc(ips)}`;
+  }catch(e){$('#host').textContent='Нет данных: '+(e.message||e)}
+}
+async function loadFiles(){
+  try{files=await rpc('server.files.list',{root:'config'});renderFiles()}
+  catch(e){$('#files').textContent='Не удалось получить список файлов: '+(e.message||e)}
+}
+function renderFiles(){
+  const pre=dir?dir+'/':'',ds=new Set(),fs=[];
+  files.forEach(f=>{if(!f.path.startsWith(pre))return;const r=f.path.slice(pre.length),i=r.indexOf('/');i>=0?ds.add(r.slice(0,i)):fs.push({...f,n:r})});
+  $('#cpath').textContent='/config'+(dir?'/'+dir:'');
+  let h=dir?`<div class="fr" data-t="d" data-p="${esc(dir.split('/').slice(0,-1).join('/'))}">📁 ..</div>`:'';
+  [...ds].sort().forEach(n=>h+=`<div class="fr" data-t="d" data-p="${esc(pre+n)}">📁 ${esc(n)}</div>`);
+  fs.sort((a,b)=>a.n.localeCompare(b.n)).forEach(f=>h+=`<div class="fr" data-t="f" data-p="${esc(f.path)}"><span>📄 ${esc(f.n)}</span><span class="fa"><span class="mu">${(f.size/1024).toFixed(1)} кБ</span><button class="mini" data-a="ren" title="Переименовать">✎</button><button class="mini" data-a="del" title="Удалить">🗑</button></span></div>`);
+  $('#files').innerHTML=h||'<div class="mu">Пусто</div>';
+}
+const fu=p=>'/server/files/config/'+p.split('/').map(encodeURIComponent).join('/');
+async function openFile(p){
+  const r=await fetch(fu(p),{cache:'no-store'});
+  if(!r.ok)return log('Не удалось открыть '+p+' ('+r.status+')');
+  cur=p;$('#mt').textContent='/config/'+p;$('#mta').value=await r.text();orig=$('#mta').value;$('#mdl').href=fu(p);$('#mst').textContent='';$('#md').classList.add('on');paint();$('#mta').scrollTop=$('#mta').scrollLeft=0;sync();
+}
+async function saveFile(restart){
+  const st=$('#mst'),txt=$('#mta').value;st.style.color='';st.textContent='Сохранение…';
+  try{
+    const parts=cur.split('/'),name=parts.pop(),fd=new FormData();
+    fd.append('root','config');fd.append('path',parts.join('/'));fd.append('file',new File([txt],name));
+    const r=await fetch('/server/files/upload',{method:'POST',body:fd});
+    if(!r.ok)throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,200));
+    const chk=await (await fetch(fu(cur),{cache:'no-store'})).text();
+    if(chk.replace(/\r/g,'')!==txt.replace(/\r/g,''))throw new Error('на диске файл отличается от введённого');
+    orig=txt;st.textContent='✓ Сохранено';loadFiles();log('Сохранён '+cur);
+    if(restart){st.textContent+=' · перезапуск Klipper…';await rpc('printer.restart');st.textContent='✓ Сохранено, Klipper перезапускается'}
+  }catch(e){st.style.color='#ff6b3d';st.textContent='Ошибка: '+(e.message||JSON.stringify(e))}
+}
+let orig='';
+function hi(line){
+  if(/^\s*[#;]/.test(line))return `<span class="hc">${esc(line)}</span>`;
+  const c=line.search(/\s[#;]/),code=c<0?line:line.slice(0,c),com=c<0?'':`<span class="hc">${esc(line.slice(c))}</span>`;
+  if(/^\[.*\]\s*$/.test(code))return `<span class="hs">${esc(code)}</span>`+com;
+  const k=code.match(/^([A-Za-z0-9_]+)(\s*[:=])(.*)$/),j=t=>esc(t).replace(/\{[^{}]*\}/g,'<span class="hj">$&</span>');
+  return (k?`<span class="hk">${k[1]}</span>${k[2]}${j(k[3])}`:j(code))+com;
+}
+function paint(){
+  const L=$('#mta').value.split('\n');
+  $('#hl').innerHTML=L.map(hi).join('\n')+'\n\n';
+  $('#ln').textContent=L.map((_,i)=>i+1).join('\n')+'\n\n';
+}
+function sync(){const t=$('#mta');$('#hl').scrollTop=$('#ln').scrollTop=t.scrollTop;$('#hl').scrollLeft=t.scrollLeft}
+$('#mta').oninput=()=>{paint();sync()};$('#mta').onscroll=sync;
+
+const here=n=>(dir?dir+'/':'')+n;
+const exists=p=>files.some(f=>f.path==p||f.path.startsWith(p+'/'));
+const fail=(t,e)=>{const m=t+': '+(e.message||e);log(m);alert(m)};
+async function upload(path,blob){
+  const parts=path.split('/'),name=parts.pop(),fd=new FormData();
+  fd.append('root','config');fd.append('path',parts.join('/'));fd.append('file',new File([blob],name));
+  const r=await fetch('/server/files/upload',{method:'POST',body:fd});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+}
+async function delFile(p){
+  if(!confirm('Удалить '+p+'? Восстановить файл будет нельзя.'))return;
+  try{await rpc('server.files.delete_file',{path:'config/'+p});log('Удалён '+p);loadFiles()}catch(e){fail('Не удалось удалить',e)}
+}
+async function renFile(p){
+  const n=(prompt('Новое имя (путь внутри config)',p)||'').trim();if(!n||n==p)return;
+  if(exists(n))return alert('Такое имя уже занято');
+  try{await rpc('server.files.move',{source:'config/'+p,dest:'config/'+n});loadFiles()}catch(e){fail('Не удалось переименовать',e)}
+}
+$('#fnew').onclick=async()=>{
+  const n=(prompt('Имя нового файла','new.cfg')||'').trim();if(!n)return;
+  const p=here(n);if(exists(p))return alert('Такой файл уже есть');
+  try{await upload(p,'');await loadFiles();openFile(p)}catch(e){fail('Не удалось создать',e)}
+};
+$('#fdir').onclick=async()=>{
+  const n=(prompt('Имя новой папки')||'').trim();if(!n)return;
+  try{await rpc('server.files.post_directory',{path:'config/'+here(n)});dir=here(n);loadFiles()}catch(e){fail('Не удалось создать папку',e)}
+};
+$('#fupb').onclick=()=>$('#fup').click();
+$('#fup').onchange=async e=>{
+  for(const f of e.target.files){
+    const p=here(f.name);if(exists(p)&&!confirm('Заменить '+p+'?'))continue;
+    try{await upload(p,f)}catch(x){fail('Не удалось загрузить '+f.name,x)}
+  }
+  e.target.value='';loadFiles();
+};
+async function loadUpd(){
+  try{
+    const v=(await rpc('machine.update.status')).version_info||{};
+    $('#upd').innerHTML=Object.entries(v).map(([n,i])=>{
+      const sys=n=='system',ver=sys?(i.package_count+' пакетов к обновлению'):(i.version||i.full_version_string||'');
+      const has=sys?i.package_count>0:(i.remote_version&&i.remote_version!=='?'&&i.remote_version!==i.version);
+      return `<div class="fr" style="cursor:default"><span><b style="color:var(--tx)">${esc(n)}</b><br><small>${esc(ver)}</small></span>${has?`<button class="up" data-n="${esc(n)}">Обновить</button>`:'<small>актуально</small>'}</div>`}).join('');
+  }catch(e){$('#upd').textContent='Нет данных: '+(e.message||e)}
+}
+$('#files').onclick=e=>{const r=e.target.closest('.fr');if(!r)return;const a=e.target.dataset.a;if(a)return a=='del'?delFile(r.dataset.p):renFile(r.dataset.p);if(r.dataset.t=='d'){dir=r.dataset.p;renderFiles()}else openFile(r.dataset.p)};
+$('#mx').onclick=()=>{if($('#mta').value===orig||confirm('Закрыть без сохранения изменений?'))$('#md').classList.remove('on')};
+$('#ms').onclick=()=>saveFile(0);$('#msr').onclick=()=>saveFile(1);
+$('#mta').onkeydown=e=>{if(e.key=='Tab'){e.preventDefault();document.execCommand('insertText',false,'    ')}else if((e.ctrlKey||e.metaKey)&&e.key=='s'){e.preventDefault();saveFile(0)}};
+$('#upd').onclick=e=>{const b=e.target.closest('.up');if(!b)return;const n=b.dataset.n;if(!confirm('Обновить '+n+'?'))return;
+  const mm={klipper:'machine.update.klipper',moonraker:'machine.update.moonraker',system:'machine.update.system'};
+  rpc(mm[n]||'machine.update.client',mm[n]?{}:{name:n}).then(()=>log('Обновление '+n+' запущено')).catch(x=>log('Ошибка: '+(x.message||x)))};
+$('#rm').onclick=()=>rpc('machine.services.restart',{service:'moonraker'});
+$('#rb').onclick=()=>confirm('Перезагрузить хост?')&&rpc('machine.reboot');
+addEventListener('resize',draw);
+connect();
+</script>
+</body>
+</html>
