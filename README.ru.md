@@ -57,7 +57,7 @@ RP2040 (MCU Klipper по UART), хост Orange Pi Zero 3, датчик SHT3X, �
 Нужны Klipper, Moonraker и Mainsail.
 
 ```bash
-git clone https://github.com/ВАШ_ЛОГИН/klipper-filament-dryer.git
+git clone https://github.com/kostake2011/klipper-filament-dryer.git
 cd klipper-filament-dryer
 ```
 
