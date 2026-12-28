@@ -56,7 +56,7 @@ RP2040 (Klipper MCU over UART), Orange Pi Zero 3 host, SHT3X sensor, heater ther
 Requires Klipper, Moonraker and Mainsail.
 
 ```bash
-git clone https://github.com/YOUR_LOGIN/klipper-filament-dryer.git
+git clone https://github.com/kostake2011/klipper-filament-dryer.git
 cd klipper-filament-dryer
 ```
 
